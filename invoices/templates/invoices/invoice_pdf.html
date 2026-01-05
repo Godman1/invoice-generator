@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Invoice {{ invoice.invoice_number }}</title>
+    <style>
+        body {
+            font-family: 'Helvetica', 'Arial', sans-serif;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .header {
+            border-bottom: 2px solid #eee;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .business-info h1 {
+            margin: 0;
+            color: #2c3e50;
+        }
+        .invoice-details {
+            text-align: right;
+        }
+        .client-info {
+            margin-bottom: 30px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+        th {
+            background-color: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+            text-align: left;
+            padding: 12px;
+            font-weight: bold;
+        }
+        td {
+            border-bottom: 1px solid #dee2e6;
+            padding: 12px;
+        }
+        .totals {
+            float: right;
+            width: 300px;
+        }
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .grand-total {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #2c3e50;
+            border-top: 2px solid #333;
+        }
+        .footer {
+            margin-top: 50px;
+            text-align: center;
+            font-size: 0.9em;
+            color: #777;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="business-info">
+            {% if invoice.user.logo %}
+                <img src="{{ invoice.user.logo.url }}" alt="Logo" style="max-height: 80px; margin-bottom: 10px;">
+            {% endif %}
+            <h1>{{ invoice.user.business_name|default:invoice.user.username }}</h1>
+            <p>{{ invoice.user.email }}</p>
+        </div>
+        <div class="invoice-details">
+            <h2>INVOICE</h2>
+            <p><strong>Invoice #:</strong> {{ invoice.invoice_number }}</p>
+            <p><strong>Date:</strong> {{ invoice.issue_date }}</p>
+            <p><strong>Due Date:</strong> {{ invoice.due_date }}</p>
+        </div>
+    </div>
+
+    <div class="client-info">
+        <h3>Bill To:</h3>
+        <p><strong>{{ invoice.client.name }}</strong><br>
+        {{ invoice.client.phone }}<br>
+        {% if invoice.client.email %}{{ invoice.client.email }}<br>{% endif %}
+        {{ invoice.client.address|linebreaksbr }}</p>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Description</th>
+                <th style="text-align: center;">Qty</th>
+                <th style="text-align: right;">Unit Price</th>
+                <th style="text-align: right;">Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in invoice.items.all %}
+            <tr>
+                <td>{{ item.description }}</td>
+                <td style="text-align: center;">{{ item.quantity }}</td>
+                <td style="text-align: right;">{{ invoice.user.currency }} {{ item.unit_price }}</td>
+                <td style="text-align: right;">{{ invoice.user.currency }} {{ item.amount }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="totals">
+        <div class="total-row">
+            <span>Subtotal:</span>
+            <span>{{ invoice.user.currency }} {{ invoice.subtotal }}</span>
+        </div>
+        {% if invoice.discount > 0 %}
+        <div class="total-row">
+            <span>Discount:</span>
+            <span>- {{ invoice.user.currency }} {{ invoice.discount }}</span>
+        </div>
+        {% endif %}
+        <div class="total-row grand-total">
+            <span>Total Due:</span>
+            <span>{{ invoice.user.currency }} {{ invoice.total_amount }}</span>
+        </div>
+    </div>
+
+    <div style="clear: both;"></div>
+
+    <div class="payment-info" style="margin-top: 30px; border-top: 2px solid #eee; padding-top: 20px;">
+        <h3>Payment Details</h3>
+        <p><strong>Bank Name:</strong> {{ invoice.user.bank_name|default:"Not Provided" }}</p>
+        <p><strong>Account Name:</strong> {{ invoice.user.account_name|default:"Not Provided" }}</p>
+        <p><strong>Account Number:</strong> {{ invoice.user.account_number|default:"Not Provided" }}</p>
+    </div>
+
+    {% if invoice.notes %}
+    <div class="notes" style="margin-top: 20px;">
+        <h3>Notes:</h3>
+        <p>{{ invoice.notes|linebreaksbr }}</p>
+    </div>
+    {% endif %}
+
+    <div class="footer">
+        <p>Thank you for your business!</p>
+    </div>
+</body>
+</html>
